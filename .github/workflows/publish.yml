@@ -31,7 +31,20 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify npm token
+        # 发布前先确认 token 存在且有效，避免含糊的 ENEEDAUTH
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::NPM_TOKEN 为空或未设置（需在 Settings → Secrets and variables → Actions → Repository secrets 配置）"
+            exit 1
+          fi
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > ./.npmrc
+          echo "token length: ${#NODE_AUTH_TOKEN}"
+          npm whoami --registry=https://registry.npmjs.org
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
       - name: Publish
-        run: npm publish --access public
+        run: npm publish --access public --registry=https://registry.npmjs.org
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
