@@ -1,0 +1,37 @@
+name: Publish to npm
+
+# 触发方式：
+#  1) 推送形如 v1.2.3 的 tag（推荐，与 npm 版本一致）
+#  2) 在 Actions 页面手动点击运行（workflow_dispatch）
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # setup-node 会据此生成 .npmrc，配合下面的 NODE_AUTH_TOKEN 自动认证到官方源
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        # --ignore-scripts：n8n-workflow 会拉入需要原生编译的 isolated-vm，
+        # 本包仅用其类型声明编译，跳过原生构建即可，避免 CI 编译失败
+        run: npm install --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+      - name: Publish
+        run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
