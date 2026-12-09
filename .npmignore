@@ -1,0 +1,9 @@
+.gitignore
+tsconfig.json
+*.log
+.idea/
+.vscode/
+src/
+*.ts
+!dist/**/*.js
+!dist/**/*.d.ts
